@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Página Espacial</title>
+    <style>
+        :root {
+            --azul-espacial: #1A2C4D;
+            --amarillo-brillante: #FFD166;
+            --rojo-solar: #E63946;
+            --naranja-coronal: #FF8C42;
+            --celeste-nebulosa: #4ECDC4;
+            --blanco-estelar: #F1FAEE;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+            background-color: var(--azul-espacial);
+        }
+
+        /* Página inicial */
+        #initial-page {
+            width: 100%;
+            height: 100vh;
+            background-color: var(--azul-espacial);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #initial-page h1 {
+            color: var(--amarillo-brillante);
+            font-size: 3rem;
+            margin-top: 2rem;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .arrow-down {
+            width: 0;
+            height: 0;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-top: 40px solid var(--blanco-estelar);
+            margin-bottom: 2rem;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Estrellas */
+        .stars-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background-color: var(--blanco-estelar);
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Sección de contenido con diapositivas */
+        #content-section {
+            width: 100%;
+            height: 100vh;
+            background-color: var(--azul-espacial);
+            position: relative;
+            display: none;
+        }
+
+        #content-section.active {
+            display: block;
+        }
+
+        /* Contenedor de diapositivas con marcos dobles más visibles */
+        .slides-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 75%;
+            background-color: var(--rojo-solar);
+            padding: 8px;
+        }
+
+        .slides-inner-frame {
+            width: 100%;
+            height: 100%;
+            background-color: var(--amarillo-brillante);
+            padding: 8px;
+        }
+
+        .slides-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--blanco-estelar);
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--blanco-estelar);
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: stretch;
+            transition: none;
+        }
+
+        /* Cada página del libro (izquierda y derecha) */
+        .book-page {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* Página izquierda */
+        .book-page.left {
+            border-right: 2px solid var(--azul-espacial);
+        }
+
+        /* Página derecha */
+        .book-page.right {
+            border-left: 2px solid var(--azul-espacial);
+        }
+
+        /* Línea central del libro (pliegue) */
+        .book-spine {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to right, 
+                rgba(26, 44, 77, 0.3), 
+                rgba(26, 44, 77, 0.6), 
+                rgba(26, 44, 77, 0.3));
+            transform: translateX(-50%);
+            z-index: 5;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .book-page h2 {
+            color: var(--amarillo-brillante);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .book-page p {
+            color: var(--azul-espacial);
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        /* Animación mejorada de volteo de página desde el centro como un libro real */
+        .slide.curling-next {
+            animation: curlNext 0.8s cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+            transform-origin: center center;
+            z-index: 10;
+            transform-style: preserve-3d;
+        }
+
+        .slide.curling-prev {
+            animation: curlPrev 0.8s cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+            transform-origin: center center;
+            z-index: 10;
+            transform-style: preserve-3d;
+        }
+
+        @keyframes curlNext {
+            0% {
+                transform: perspective(2000px) rotateY(0deg) translateZ(0px);
+                opacity: 1;
+                box-shadow: 
+                    0 0 0 rgba(0, 0, 0, 0),
+                    inset 0 0 0 rgba(0, 0, 0, 0);
+            }
+            15% {
+                transform: perspective(2000px) rotateY(-15deg) translateZ(50px);
+                opacity: 1;
+                box-shadow: 
+                    -15px 0 30px rgba(0, 0, 0, 0.2),
+                    inset 5px 0 15px rgba(0, 0, 0, 0.1);
+            }
+            30% {
+                transform: perspective(2000px) rotateY(-35deg) translateZ(80px);
+                opacity: 1;
+                box-shadow: 
+                    -30px 0 50px rgba(0, 0, 0, 0.3),
+                    inset 15px 0 25px rgba(0, 0, 0, 0.15);
+            }
+            50% {
+                transform: perspective(2000px) rotateY(-90deg) translateZ(100px);
+                opacity: 0.9;
+                box-shadow: 
+                    -50px 0 70px rgba(0, 0, 0, 0.4),
+                    inset 30px 0 40px rgba(0, 0, 0, 0.2);
+            }
+            70% {
+                transform: perspective(2000px) rotateY(-145deg) translateZ(80px);
+                opacity: 0.7;
+                box-shadow: 
+                    -70px 0 90px rgba(0, 0, 0, 0.5),
+                    inset 50px 0 60px rgba(0, 0, 0, 0.25);
+            }
+            85% {
+                transform: perspective(2000px) rotateY(-165deg) translateZ(50px);
+                opacity: 0.4;
+                box-shadow: 
+                    -85px 0 110px rgba(0, 0, 0, 0.6),
+                    inset 70px 0 80px rgba(0, 0, 0, 0.3);
+            }
+            100% {
+                transform: perspective(2000px) rotateY(-180deg) translateZ(0px);
+                opacity: 0;
+                box-shadow: 
+                    -100px 0 130px rgba(0, 0, 0, 0.7),
+                    inset 90px 0 100px rgba(0, 0, 0, 0.35);
+            }
+        }
+
+        @keyframes curlPrev {
+            0% {
+                transform: perspective(2000px) rotateY(0deg) translateZ(0px);
+                opacity: 1;
+                box-shadow: 
+                    0 0 0 rgba(0, 0, 0, 0),
+                    inset 0 0 0 rgba(0, 0, 0, 0);
+            }
+            15% {
+                transform: perspective(2000px) rotateY(15deg) translateZ(50px);
+                opacity: 1;
+                box-shadow: 
+                    15px 0 30px rgba(0, 0, 0, 0.2),
+                    inset -5px 0 15px rgba(0, 0, 0, 0.1);
+            }
+            30% {
+                transform: perspective(2000px) rotateY(35deg) translateZ(80px);
+                opacity: 1;
+                box-shadow: 
+                    30px 0 50px rgba(0, 0, 0, 0.3),
+                    inset -15px 0 25px rgba(0, 0, 0, 0.15);
+            }
+            50% {
+                transform: perspective(2000px) rotateY(90deg) translateZ(100px);
+                opacity: 0.9;
+                box-shadow: 
+                    50px 0 70px rgba(0, 0, 0, 0.4),
+                    inset -30px 0 40px rgba(0, 0, 0, 0.2);
+            }
+            70% {
+                transform: perspective(2000px) rotateY(145deg) translateZ(80px);
+                opacity: 0.7;
+                box-shadow: 
+                    70px 0 90px rgba(0, 0, 0, 0.5),
+                    inset -50px 0 60px rgba(0, 0, 0, 0.25);
+            }
+            85% {
+                transform: perspective(2000px) rotateY(165deg) translateZ(50px);
+                opacity: 0.4;
+                box-shadow: 
+                    85px 0 110px rgba(0, 0, 0, 0.6),
+                    inset -70px 0 80px rgba(0, 0, 0, 0.3);
+            }
+            100% {
+                transform: perspective(2000px) rotateY(180deg) translateZ(0px);
+                opacity: 0;
+                box-shadow: 
+                    100px 0 130px rgba(0, 0, 0, 0.7),
+                    inset -90px 0 100px rgba(0, 0, 0, 0.35);
+            }
+        }
+
+        .slide.hidden {
+            display: none;
+        }
+
+        /* Referencias */
+        .references-section {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 25%;
+            background-color: var(--azul-espacial);
+            padding: 1rem 2rem;
+            /* Eliminado overflow-y: auto para quitar barra de scroll */
+        }
+
+        .references-section h3 {
+            color: var(--amarillo-brillante);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .references-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .references-section li {
+            color: var(--blanco-estelar);
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+            padding-left: 1rem;
+            position: relative;
+        }
+
+        .references-section li:before {
+            content: "•";
+            color: var(--celeste-nebulosa);
+            position: absolute;
+            left: 0;
+        }
+
+        /* Botón pantalla completa */
+        #fullscreen-btn {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background-color: var(--rojo-solar);
+            color: var(--blanco-estelar);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        #fullscreen-btn:hover {
+            background-color: #d32f3e;
+            transform: scale(1.05);
+        }
+
+        /* Ocultar scroll cuando está en modo horizontal */
+        body.horizontal-mode {
+            overflow: hidden;
+        }
+
+        /* Responsive para móviles */
+        @media (max-width: 768px) {
+            .slide {
+                flex-direction: column;
+            }
+            
+            .book-page.left {
+                border-right: none;
+                border-bottom: 2px solid var(--azul-espacial);
+            }
+            
+            .book-page.right {
+                border-left: none;
+                border-top: 2px solid var(--azul-espacial);
+            }
+            
+            .book-spine {
+                left: 0;
+                right: 0;
+                top: 50%;
+                bottom: auto;
+                width: 100%;
+                height: 4px;
+                background: linear-gradient(to bottom, 
+                    rgba(26, 44, 77, 0.3), 
+                    rgba(26, 44, 77, 0.6), 
+                    rgba(26, 44, 77, 0.3));
+                transform: translateY(-50%);
+            }
+            
+            .book-page h2 {
+                font-size: 1.5rem;
+            }
+            
+            .book-page p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Página inicial -->
+    <div id="initial-page">
+        <div class="stars-container" id="initial-stars"></div>
+        <h1>Mi Página Espacial</h1>
+        <div class="arrow-down" onclick="scrollToContent()"></div>
+    </div>
+
+    <!-- Sección de contenido con diapositivas -->
+    <div id="content-section">
+        <!-- Contenedor con marcos dobles claramente separados -->
+        <div class="slides-container">
+            <div class="slides-inner-frame">
+                <div class="slides-wrapper">
+                    <!-- Estructura de libro con 2 páginas por vista -->
+                    <!-- Página 1 del libro: Diapositivas 1 y 2 -->
+                    <div class="slide" data-index="0">
+                        <div class="book-page left">
+                            <h2>Diapositiva 1</h2>
+                            <p>Próximamente se cambiará</p>
+                        </div>
+                        <div class="book-spine"></div>
+                        <div class="book-page right">
+                            <h2>Diapositiva 2</h2>
+                            <p>Próximamente se cambiará</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Página 2 del libro: Diapositivas 3 y 4 -->
+                    <div class="slide hidden" data-index="1">
+                        <div class="book-page left">
+                            <h2>Diapositiva 3</h2>
+                            <p>Próximamente se cambiará</p>
+                        </div>
+                        <div class="book-spine"></div>
+                        <div class="book-page right">
+                            <h2>Diapositiva 4</h2>
+                            <p>Próximamente se cambiará</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Referencias -->
+        <div class="references-section">
+            <div class="stars-container" id="references-stars"></div>
+            <h3>Referencias:</h3>
+            <ul>
+                <li>Referencia 1: Ejemplo de referencia</li>
+                <li>Referencia 2: Otra referencia de ejemplo</li>
+                <li>Referencia 3: Más información aquí</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Botón pantalla completa -->
+    <button id="fullscreen-btn" onclick="toggleFullscreen()">Pantalla Completa</button>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 2; // Ahora son 2 páginas de libro en lugar de 4 diapositivas
+        let isAnimating = false;
+        let isInContentSection = false;
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        // Crear estrellas
+        function createStars(container, count) {
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                
+                const size = Math.random() * 2 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                star.style.animationDelay = `${Math.random() * 3}s`;
+                
+                container.appendChild(star);
+            }
+        }
+
+        // Scroll a la sección de contenido
+        function scrollToContent() {
+            document.getElementById('content-section').classList.add('active');
+            document.getElementById('content-section').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => {
+                isInContentSection = true;
+                document.body.classList.add('horizontal-mode');
+            }, 1000);
+        }
+
+        // Navegación entre diapositivas
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1 && !isAnimating) {
+                isAnimating = true;
+                const slides = document.querySelectorAll('.slide');
+                const current = slides[currentSlide];
+                const next = slides[currentSlide + 1];
+                
+                current.classList.add('curling-next');
+                next.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    current.classList.add('hidden');
+                    current.classList.remove('curling-next');
+                    currentSlide++;
+                    isAnimating = false;
+                }, 800); // Reducido de 1500ms a 800ms para coincidir con la nueva duración de animación
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide === 0 && !isAnimating) {
+                // Volver a la página inicial
+                isAnimating = true;
+                document.body.classList.remove('horizontal-mode');
+                document.getElementById('initial-page').scrollIntoView({ behavior: 'smooth' });
+                setTimeout(() => {
+                    document.getElementById('content-section').classList.remove('active');
+                    isInContentSection = false;
+                    isAnimating = false;
+                }, 1000);
+            } else if (currentSlide > 0 && !isAnimating) {
+                isAnimating = true;
+                const slides = document.querySelectorAll('.slide');
+                const current = slides[currentSlide];
+                const prev = slides[currentSlide - 1];
+                
+                current.classList.add('curling-prev');
+                prev.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    current.classList.add('hidden');
+                    current.classList.remove('curling-prev');
+                    currentSlide--;
+                    isAnimating = false;
+                }, 800); // Reducido de 1500ms a 800ms para coincidir con la nueva duración de animación
+            }
+        }
+
+        // Pantalla completa
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                document.getElementById('fullscreen-btn').textContent = 'Salir';
+            } else {
+                document.exitFullscreen();
+                document.getElementById('fullscreen-btn').textContent = 'Pantalla Completa';
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                document.getElementById('fullscreen-btn').textContent = 'Salir';
+            } else {
+                document.getElementById('fullscreen-btn').textContent = 'Pantalla Completa';
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (isInContentSection) {
+                if (e.key === 'ArrowRight') {
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft') {
+                    prevSlide();
+                }
+            }
+        });
+
+        document.addEventListener('wheel', (e) => {
+            if (isInContentSection) {
+                if (e.deltaX > 0 || e.deltaY > 0) {
+                    nextSlide();
+                } else if (e.deltaX < 0 || e.deltaY < 0) {
+                    prevSlide();
+                }
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchstart', (e) => {
+            if (isInContentSection) {
+                touchStartX = e.changedTouches[0].screenX;
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (isInContentSection) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe izquierda (avanzar)
+                    nextSlide();
+                } else {
+                    // Swipe derecha (retroceder)
+                    prevSlide();
+                }
+            }
+        }
+
+        // Inicializar estrellas al cargar
+        window.addEventListener('load', () => {
+            createStars(document.getElementById('initial-stars'), 800);
+            createStars(document.getElementById('references-stars'), 300);
+        });
+    </script>
+</body>
+</html>
